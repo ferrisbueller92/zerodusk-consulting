@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Zero Dusk Consulting — Workflow automation for the modern studio</title>
+  <meta name="description" content="Zero Dusk designs, builds, and looks after the systems that keep your operation moving. Senior-only workflow automation for growing studios. Sydney, Australia." />
+
+  <meta property="og:title" content="Zero Dusk Consulting" />
+  <meta property="og:description" content="Wind down the chaos. We automate everything that stops you finishing your day." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- TOKENS (mirrored from design-tokens/zerodusk/tokens.json) ---------- */
+    :root {
+      --c-base: #0F0E1A;
+      --c-base-deep: #080711;
+      --c-base-mid: #15131F;
+      --c-base-up: #1F1A3A;
+      --c-paper: #F5F3EE;
+      --c-paper-shade: #E8E5DC;
+      --c-stone: #C9C5B8;
+      --c-grey: #9CA3AF;
+      --c-smoke: #6B7280;
+      --c-storm: #4B5563;
+      --c-night: #1F2434;
+      --c-amber: #F59E0B;
+      --c-amber-bright: #FBBF24;
+      --c-amber-deep: #D97706;
+      --c-violet: #A78BFA;
+      --c-cream: #F8F6F0;
+
+      --grad-horizon: linear-gradient(180deg, #0F0E1A 0%, #1F1A3A 60%, #F59E0B 95%, #FBBF24 100%);
+      --grad-amber-violet: linear-gradient(135deg, #F59E0B 0%, #A78BFA 100%);
+      --grad-dusk-radial: radial-gradient(ellipse at 50% 110%, rgba(245,158,11,0.18) 0%, rgba(167,139,250,0.08) 35%, rgba(15,14,26,0) 70%);
+
+      --f-heading: "Playfair Display", Georgia, "Times New Roman", serif;
+      --f-body: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+      --glow-amber: 0 0 40px rgba(245,158,11,0.35), 0 0 8px rgba(245,158,11,0.5);
+      --glow-violet: 0 0 40px rgba(167,139,250,0.35), 0 0 8px rgba(167,139,250,0.5);
+      --shadow-card-light: 0 1px 3px rgba(15,14,26,0.05), 0 4px 12px rgba(15,14,26,0.04);
+      --shadow-card-dark: 0 1px 3px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.3);
+
+      --section-pad: 8rem;
+      --section-pad-sm: 4.5rem;
+      --container: min(1200px, calc(100% - 3rem));
+    }
+
+    @media (max-width: 768px) {
+      :root { --section-pad: 5rem; --section-pad-sm: 3rem; }
+    }
+
+    /* ---------- RESET / BASE ---------- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--c-base);
+      color: var(--c-cream);
+      font-family: var(--f-body);
+      font-size: 1rem;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; background: none; border: none; cursor: pointer; color: inherit; }
+    img, svg { max-width: 100%; display: block; }
+
+    /* ---------- TYPOGRAPHY ---------- */
+    .heading { font-family: var(--f-heading); font-weight: 400; line-height: 1.05; letter-spacing: -0.025em; }
+    .h-display { font-size: clamp(2.5rem, 6vw, 5rem); }
+    .h-section { font-size: clamp(2rem, 4.5vw, 3.5rem); }
+    .h-card { font-size: 1.5rem; line-height: 1.2; }
+    .eyebrow {
+      font-family: var(--f-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--c-amber);
+      display: inline-block;
+    }
+    .body-lg { font-size: 1.125rem; line-height: 1.6; color: var(--c-stone); max-width: 56ch; }
+    .body-md { font-size: 1rem; line-height: 1.65; color: var(--c-grey); }
+    .body-sm { font-size: 0.875rem; line-height: 1.55; color: var(--c-grey); }
+
+    .light-section { background: var(--c-paper); color: var(--c-base); }
+    .light-section .body-lg { color: var(--c-storm); }
+    .light-section .body-md { color: var(--c-storm); }
+    .light-section .body-sm { color: var(--c-smoke); }
+
+    /* ---------- LAYOUT ---------- */
+    .container { width: var(--container); margin-inline: auto; }
+    section { padding-block: var(--section-pad); position: relative; }
+    section.tight { padding-block: var(--section-pad-sm); }
+
+    /* ---------- NAV ---------- */
+    .nav {
+      position: fixed; inset-inline: 0; top: 0; z-index: 50;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(15, 14, 26, 0.6);
+      border-bottom: 1px solid rgba(245,158,11,0.06);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      width: var(--container); margin-inline: auto;
+      padding-block: 1rem;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 0.625rem; font-weight: 500; font-size: 0.875rem; letter-spacing: 0.06em; }
+    .logo-mark { width: 32px; height: 32px; display: grid; place-items: center; }
+    .nav-links { display: none; gap: 2.5rem; font-size: 0.8125rem; }
+    .nav-links a { color: var(--c-stone); transition: color 0.2s ease; }
+    .nav-links a:hover { color: var(--c-amber); }
+    .nav-cta {
+      padding: 0.625rem 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem; font-weight: 500;
+      background: var(--c-amber); color: var(--c-base);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .nav-cta:hover { box-shadow: var(--glow-amber); transform: translateY(-1px); }
+    @media (min-width: 900px) { .nav-links { display: flex; } }
+
+    /* ---------- HERO — PINNED CINEMATIC ---------- */
+    .hero-pin-wrap {
+      position: relative;
+      height: 600vh; /* 6 viewports of pin — Apple-page pacing. Single message stays put, particle scene slowly morphs */
+      background: var(--c-base);
+    }
+    .hero-act.act-static { opacity: 1; transform: none; pointer-events: auto; }
+
+    /* Horizon line that draws in toward the end of the scroll */
+    .horizon-line {
+      position: absolute;
+      bottom: 28%;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      transform-origin: center;
+      width: 80%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--c-amber) 50%, transparent 100%);
+      box-shadow: 0 0 24px rgba(245,158,11,0.6), 0 0 8px rgba(245,158,11,0.8);
+      opacity: 0;
+      z-index: 1;
+    }
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+    .hero-act {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding-top: 6rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    .hero-act.act-1 { opacity: 1; transform: none; pointer-events: auto; }
+    .hero-act .hero-inner { width: var(--container); text-align: center; }
+
+    /* Progress rail */
+    .hero-rail {
+      position: absolute;
+      top: 50%;
+      right: 2.5rem;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 10;
+    }
+    .rail-tick {
+      display: block;
+      width: 3px; height: 36px;
+      background: rgba(245,243,238,0.18);
+      border-radius: 2px;
+      transition: background 0.5s ease, box-shadow 0.5s ease, height 0.5s ease;
+    }
+    .rail-tick.active {
+      background: var(--c-amber);
+      box-shadow: var(--glow-amber);
+      height: 56px;
+    }
+    @media (max-width: 768px) { .hero-rail { right: 1rem; gap: 0.625rem; } .rail-tick { height: 24px; } .rail-tick.active { height: 36px; } }
+
+    /* Particle morph canvas — chaos -> calm horizon */
+    #hero-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #hero-particles canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Tint overlay used to cross-fade horizon palette per act */
+    .horizon-tint {
+      position: absolute; inset: 0; pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      background: radial-gradient(ellipse at 50% 110%, rgba(167,139,250,0.45) 0%, rgba(99,102,241,0.18) 35%, rgba(15,14,26,0) 70%);
+      transition: opacity 0.6s ease;
+    }
+
+    /* Subtle grid lines that emerge in act 2 */
+    .hero-grid-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(245,158,11,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245,158,11,0.06) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 70%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 70%);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* legacy class kept for back-compat (not used in pinned hero) */
+    .hero {
+      min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      padding-top: 6rem;
+    }
+    .hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .hero-starfield {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 12% 22%, rgba(245,243,238,0.6), transparent 50%),
+        radial-gradient(1px 1px at 28% 64%, rgba(245,243,238,0.4), transparent 50%),
+        radial-gradient(1.5px 1.5px at 47% 18%, rgba(245,158,11,0.5), transparent 50%),
+        radial-gradient(1px 1px at 63% 78%, rgba(245,243,238,0.5), transparent 50%),
+        radial-gradient(1px 1px at 78% 33%, rgba(167,139,250,0.5), transparent 50%),
+        radial-gradient(1px 1px at 88% 67%, rgba(245,243,238,0.35), transparent 50%),
+        radial-gradient(1.5px 1.5px at 35% 88%, rgba(245,243,238,0.4), transparent 50%),
+        radial-gradient(1px 1px at 92% 14%, rgba(245,158,11,0.4), transparent 50%);
+      background-size: 100% 100%;
+    }
+    /* TwilightHorizon component */
+    .horizon-glow {
+      position: absolute;
+      bottom: -45%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140%;
+      height: 90%;
+      background: radial-gradient(ellipse at 50% 0%, rgba(245,158,11,0.55) 0%, rgba(245,158,11,0.18) 25%, rgba(167,139,250,0.12) 50%, rgba(15,14,26,0) 75%);
+      filter: blur(8px);
+    }
+    .horizon-arc {
+      position: absolute;
+      bottom: -50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130%;
+      aspect-ratio: 1.6 / 1;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 0%, rgba(251,191,36,0.85) 0%, rgba(245,158,11,0.4) 8%, rgba(167,139,250,0.08) 22%, rgba(15,14,26,0) 35%);
+      mix-blend-mode: screen;
+    }
+
+    .hero-inner {
+      position: relative; z-index: 2;
+      width: var(--container);
+      text-align: center;
+    }
+    .hero-trust {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--c-grey);
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(245,243,238,0.1);
+      border-radius: 9999px;
+      margin-bottom: 2rem;
+    }
+    .hero-trust::before {
+      content: "";
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--c-amber); box-shadow: var(--glow-amber);
+    }
+    .hero h1 {
+      font-family: var(--f-heading);
+      font-weight: 400;
+      font-size: clamp(2.75rem, 7vw, 5.5rem);
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+      margin: 0 auto 2rem;
+    }
+    .hero h1 .accent,
+    .hero-act h1 .accent {
+      font-style: italic;
+      background: var(--grad-amber-violet);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .hero-act h1 {
+      font-family: var(--f-heading);
+      font-weight: 400;
+      font-size: clamp(2.75rem, 7vw, 5.5rem);
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      max-width: 16ch;
+      margin: 0 auto 2rem;
+    }
+    .hero-act p {
+      max-width: 52ch; margin: 0 auto 2.5rem;
+      color: var(--c-stone);
+      font-size: 1.0625rem; line-height: 1.65;
+    }
+    .hero-act .hero-trust {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--c-grey);
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(245,243,238,0.1);
+      border-radius: 9999px;
+      margin-bottom: 2rem;
+    }
+    .hero-act .hero-trust::before {
+      content: "";
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--c-amber); box-shadow: var(--glow-amber);
+    }
+    .hero-act .hero-ctas {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .hero p {
+      max-width: 52ch; margin: 0 auto 2.5rem;
+      color: var(--c-stone);
+      font-size: 1.0625rem; line-height: 1.65;
+    }
+    .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 1rem 1.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem; font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-primary { background: var(--c-amber); color: var(--c-base); }
+    .btn-primary:hover { box-shadow: var(--glow-amber); transform: translateY(-2px); }
+    .btn-secondary { background: transparent; color: var(--c-cream); border: 1px solid rgba(245,243,238,0.2); }
+    .btn-secondary:hover { border-color: var(--c-amber); color: var(--c-amber); }
+    .light-section .btn-secondary { color: var(--c-base); border-color: rgba(15,14,26,0.2); }
+    .light-section .btn-secondary:hover { border-color: var(--c-amber-deep); color: var(--c-amber-deep); }
+
+    /* Hero scroll cue */
+    .scroll-cue {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      font-size: 0.7rem; letter-spacing: 0.2em; color: var(--c-grey);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      animation: scrollPulse 2.4s ease-in-out infinite;
+    }
+    .scroll-cue::after {
+      content: ""; width: 1px; height: 32px; background: linear-gradient(180deg, var(--c-amber) 0%, transparent 100%);
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.5; transform: translate(-50%, 0); }
+      50% { opacity: 1; transform: translate(-50%, 4px); }
+    }
+
+    /* ---------- SECTION HEADERS ---------- */
+    .section-head { text-align: center; max-width: 56ch; margin: 0 auto var(--section-pad-sm); }
+    .section-head .eyebrow { margin-bottom: 1rem; }
+    .section-head h2 { font-family: var(--f-heading); font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.5rem); line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+    .light-section .eyebrow { color: var(--c-amber-deep); }
+
+    /* ---------- DRIFTING BUBBLE FIELD (Section 2) ---------- */
+    .bubble-stage {
+      position: relative;
+      min-height: 480px;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .bubble {
+      position: absolute;
+      display: inline-flex; align-items: center; gap: 0.625rem;
+      padding: 0.875rem 1.25rem;
+      background: rgba(31, 26, 58, 0.6);
+      border: 1px solid rgba(167,139,250,0.18);
+      border-radius: 9999px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      font-size: 0.875rem; color: var(--c-cream);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      will-change: transform;
+      white-space: nowrap;
+    }
+    .bubble-icon { width: 24px; height: 24px; border-radius: 50%; background: var(--grad-amber-violet); display: grid; place-items: center; font-size: 0.7rem; font-weight: 600; color: var(--c-base); flex-shrink: 0; }
+    .bubble.b1 { top: 8%; left: 4%; }
+    .bubble.b2 { top: 18%; right: 6%; }
+    .bubble.b3 { top: 50%; left: 12%; }
+    .bubble.b4 { top: 60%; right: 14%; }
+    .bubble.b5 { bottom: 12%; left: 30%; }
+    .bubble.b6 { top: 32%; left: 45%; }
+    @media (max-width: 768px) {
+      .bubble-stage { min-height: 600px; }
+      .bubble { font-size: 0.75rem; padding: 0.625rem 0.875rem; }
+      .bubble.b1 { top: 4%; left: 2%; }
+      .bubble.b2 { top: 18%; right: 2%; }
+      .bubble.b3 { top: 36%; left: 4%; }
+      .bubble.b4 { top: 54%; right: 2%; }
+      .bubble.b5 { top: 72%; left: 6%; }
+      .bubble.b6 { bottom: 4%; right: 12%; }
+    }
+
+    /* ---------- ABOUT (Section 3) ---------- */
+    .about-grid { display: grid; gap: 4rem; align-items: center; }
+    @media (min-width: 900px) { .about-grid { grid-template-columns: 1.1fr 1fr; gap: 6rem; } }
+    .about-grid .eyebrow { color: var(--c-amber-deep); }
+    .about-grid h2 { font-family: var(--f-heading); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 1.5rem; color: var(--c-base); letter-spacing: -0.02em; }
+    .icon-flow {
+      background: var(--c-paper-shade);
+      border-radius: 1.5rem;
+      padding: 3rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-card-light);
+    }
+    .icon-tile {
+      width: 56px; height: 56px;
+      background: var(--grad-amber-violet);
+      border-radius: 0.875rem;
+      display: grid; place-items: center;
+      color: var(--c-base);
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .icon-arrow { color: var(--c-storm); font-size: 1.2rem; flex-shrink: 0; }
+
+    /* ---------- SERVICES (Section 4) ---------- */
+    .service-grid { display: grid; gap: 1.5rem; }
+    @media (min-width: 720px) { .service-grid { grid-template-columns: repeat(3, 1fr); } }
+    .service-card {
+      background: var(--c-paper);
+      border: 1px solid var(--c-paper-shade);
+      border-radius: 1.25rem;
+      padding: 2.5rem 2rem;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: default;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--c-amber);
+      box-shadow: 0 8px 32px rgba(245,158,11,0.12);
+    }
+    .service-icon {
+      width: 44px; height: 44px;
+      color: var(--c-amber-deep);
+      margin-bottom: 1.5rem;
+    }
+    .service-card h3 { font-family: var(--f-heading); font-weight: 400; font-size: 1.5rem; margin-bottom: 0.75rem; color: var(--c-base); }
+    .service-card p { font-size: 0.9375rem; line-height: 1.6; color: var(--c-storm); margin-bottom: 1.25rem; }
+    .service-link {
+      font-size: 0.8125rem; color: var(--c-amber-deep); font-weight: 500;
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      transition: gap 0.3s ease;
+    }
+    .service-link:hover { gap: 0.625rem; }
+
+    /* ---------- ZIGZAG TIMELINE (Section 5) ---------- */
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 0;
+    }
+    .timeline-spine {
+      position: absolute; left: 50%; top: 0; bottom: 0;
+      width: 1px; background: rgba(167,139,250,0.2);
+      transform: translateX(-50%);
+    }
+    .timeline-spine-fill {
+      position: absolute; left: 50%; top: 0;
+      width: 1px; background: var(--grad-amber-violet);
+      transform: translateX(-50%);
+      transform-origin: top;
+      box-shadow: var(--glow-amber);
+    }
+    .step {
+      position: relative;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+      padding-block: 3rem;
+      min-height: 200px;
+    }
+    .step .step-card { padding: 1.5rem 0; }
+    .step:nth-child(odd) .step-card { grid-column: 1; text-align: right; }
+    .step:nth-child(even) .step-card { grid-column: 2; text-align: left; }
+    .step-num {
+      font-family: var(--f-heading); font-weight: 400;
+      font-size: 3.5rem; line-height: 1;
+      color: var(--c-amber);
+      margin-bottom: 0.5rem;
+    }
+    .step-title { font-family: var(--f-heading); font-size: 1.5rem; margin-bottom: 0.625rem; color: var(--c-cream); font-weight: 400; }
+    .step-body { font-size: 0.9375rem; line-height: 1.55; color: var(--c-grey); max-width: 36ch; }
+    .step:nth-child(odd) .step-body { margin-left: auto; }
+    .step-dot {
+      position: absolute; left: 50%; top: 50%;
+      width: 14px; height: 14px;
+      background: var(--c-amber); border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: var(--glow-amber);
+      border: 2px solid var(--c-base);
+      z-index: 2;
+    }
+    @media (max-width: 768px) {
+      .timeline-spine, .timeline-spine-fill { left: 24px; }
+      .step { grid-template-columns: 1fr; gap: 0; padding-left: 56px; padding-block: 2rem; }
+      .step:nth-child(odd) .step-card,
+      .step:nth-child(even) .step-card { grid-column: 1; text-align: left; }
+      .step:nth-child(odd) .step-body { margin-left: 0; }
+      .step-dot { left: 24px; top: 56px; }
+    }
+
+    /* ---------- IMPACT STATS (Section 6) ---------- */
+    .stat-grid { display: grid; gap: 3rem; }
+    @media (min-width: 720px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: var(--f-heading); font-weight: 400;
+      font-size: clamp(3rem, 6vw, 5rem); line-height: 1;
+      background: var(--grad-amber-violet);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.75rem;
+    }
+    .stat-label {
+      font-size: 0.75rem; letter-spacing: 0.18em;
+      text-transform: uppercase; font-weight: 500;
+      color: var(--c-base);
+      margin-bottom: 0.875rem;
+    }
+    .stat-body { font-size: 0.9375rem; line-height: 1.55; color: var(--c-storm); max-width: 28ch; margin-inline: auto; }
+
+    /* Testimonial */
+    .testimonial {
+      max-width: 720px; margin: 5rem auto 0;
+      background: rgba(245, 243, 238, 0.6);
+      border: 1px solid var(--c-paper-shade);
+      border-radius: 1.25rem;
+      padding: 2.5rem 2.5rem 2rem;
+    }
+    .testimonial blockquote {
+      font-family: var(--f-heading); font-style: italic;
+      font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.45;
+      color: var(--c-base); margin-bottom: 1.5rem;
+    }
+    .testimonial-meta { display: flex; align-items: center; gap: 1rem; }
+    .testimonial-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--grad-amber-violet); }
+    .testimonial-name { font-size: 0.875rem; color: var(--c-base); font-weight: 500; }
+    .testimonial-role { font-size: 0.8125rem; color: var(--c-smoke); }
+
+    /* ---------- WHY (Rotating prism) Section 7 ---------- */
+    .why-section { background: var(--c-base); position: relative; overflow: hidden; }
+    .why-bg-glow {
+      position: absolute; inset: 0; background: var(--grad-dusk-radial); pointer-events: none;
+    }
+    .why-stage {
+      position: relative;
+      display: grid; place-items: center;
+      min-height: 640px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .why-stage-inner { position: relative; width: 100%; height: 640px; }
+    #prism-canvas {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+    }
+    #prism-canvas canvas { display: block; max-width: 360px; max-height: 360px; }
+    .orbit-stat {
+      position: absolute;
+      padding: 0.625rem 1rem;
+      background: rgba(31, 36, 52, 0.85);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 9999px;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      font-size: 0.8125rem;
+      color: var(--c-cream);
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .orbit-stat .label { color: var(--c-amber); margin-right: 0.5rem; font-weight: 500; }
+    /* Six orbit positions */
+    .orbit-stat.os1 { top: 15%; left: 6%; }
+    .orbit-stat.os2 { top: 15%; right: 6%; }
+    .orbit-stat.os3 { top: 50%; left: 0%; transform: translateY(-50%); }
+    .orbit-stat.os4 { top: 50%; right: 0%; transform: translateY(-50%); }
+    .orbit-stat.os5 { bottom: 15%; left: 6%; }
+    .orbit-stat.os6 { bottom: 15%; right: 6%; }
+    @media (max-width: 768px) {
+      .why-stage-inner { height: auto; min-height: 720px; }
+      #prism-canvas { position: relative; height: 280px; margin-block: 1rem; }
+      #prism-canvas canvas { max-width: 240px; max-height: 240px; }
+      .orbit-stat { position: relative; display: block; width: fit-content; margin: 0.5rem auto; }
+      .orbit-stat.os1, .orbit-stat.os2, .orbit-stat.os3, .orbit-stat.os4, .orbit-stat.os5, .orbit-stat.os6 {
+        top: auto; bottom: auto; left: auto; right: auto; transform: none;
+      }
+    }
+
+    /* ---------- INTEGRATIONS HUB (Section 8) ---------- */
+    .integrations-stage {
+      position: relative;
+      width: 100%; max-width: 800px; margin: 0 auto;
+      aspect-ratio: 1.6 / 1;
+    }
+    .integrations-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .integration-line { stroke: rgba(245,158,11,0.3); stroke-width: 1; fill: none; stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+    .integration-node {
+      position: absolute;
+      width: 56px; height: 56px;
+      border-radius: 0.875rem;
+      background: rgba(31, 36, 52, 0.85);
+      border: 1px solid rgba(245,243,238,0.1);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: grid; place-items: center;
+      font-size: 0.7rem; font-weight: 500; color: var(--c-cream);
+      box-shadow: var(--shadow-card-dark);
+    }
+    .integration-hub {
+      position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 96px; height: 96px;
+      border-radius: 1.25rem;
+      background: var(--grad-amber-violet);
+      box-shadow: var(--glow-amber), 0 12px 40px rgba(0,0,0,0.4);
+      display: grid; place-items: center;
+      color: var(--c-base);
+      font-family: var(--f-heading);
+      font-size: 1.75rem;
+      z-index: 2;
+    }
+    /* node positions in % of stage */
+    .nd1 { top: 10%; left: 8%; }
+    .nd2 { top: 8%; left: 50%; transform: translateX(-50%); }
+    .nd3 { top: 10%; right: 8%; }
+    .nd4 { top: 50%; left: 0%; transform: translateY(-50%); }
+    .nd5 { top: 50%; right: 0%; transform: translateY(-50%); }
+    .nd6 { bottom: 10%; left: 8%; }
+    .nd7 { bottom: 8%; left: 50%; transform: translateX(-50%); }
+    .nd8 { bottom: 10%; right: 8%; }
+    @media (max-width: 768px) {
+      .integrations-stage { aspect-ratio: 1 / 1.1; }
+    }
+
+    /* ---------- COMPARISON TABLE ---------- */
+    .comparison-section { background: var(--c-paper); }
+    .comparison-table {
+      max-width: 980px;
+      margin: 0 auto;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15,14,26,0.05), 0 12px 40px rgba(15,14,26,0.06);
+      border: 1px solid var(--c-paper-shade);
+      background: #fff;
+    }
+    .comp-header {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      background: var(--c-base);
+      color: var(--c-cream);
+    }
+    .comp-feature-head {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--c-grey);
+      font-weight: 500;
+      padding: 1.5rem 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+    .comp-us-head, .comp-them-head {
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      border-left: 1px solid rgba(245,243,238,0.08);
+    }
+    .comp-us-head { background: linear-gradient(180deg, rgba(245,158,11,0.18) 0%, rgba(167,139,250,0.08) 100%); }
+    .comp-brand {
+      font-family: var(--f-heading);
+      font-size: 1.125rem;
+      color: var(--c-cream);
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
+    }
+    .comp-brand-faint {
+      font-family: var(--f-heading);
+      font-size: 1.125rem;
+      color: var(--c-grey);
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
+    }
+    .comp-tag, .comp-tag-faint {
+      font-size: 0.6875rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .comp-tag { color: var(--c-amber); }
+    .comp-tag-faint { color: var(--c-storm); }
+
+    .comp-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      border-top: 1px solid var(--c-paper-shade);
+      transition: background 0.2s ease;
+    }
+    .comp-row:hover { background: var(--c-paper); }
+    .comp-cell { padding: 1.125rem 1.5rem; display: flex; align-items: center; }
+    .comp-feature {
+      font-size: 0.9375rem;
+      color: var(--c-base);
+      font-weight: 400;
+    }
+    .comp-us, .comp-them {
+      justify-content: center;
+      border-left: 1px solid var(--c-paper-shade);
+    }
+    .comp-us { background: rgba(245,158,11,0.04); }
+    .check {
+      display: inline-grid; place-items: center;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+    }
+    .cross {
+      display: inline-grid; place-items: center;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.1);
+      color: #DC2626;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    .comparison-disclaimer {
+      max-width: 760px;
+      margin: 2rem auto 0;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--c-smoke);
+      line-height: 1.5;
+    }
+    @media (max-width: 720px) {
+      .comp-header, .comp-row { grid-template-columns: 1.5fr 0.7fr 0.7fr; }
+      .comp-cell { padding: 0.875rem 0.75rem; }
+      .comp-feature { font-size: 0.8125rem; }
+      .comp-feature-head { padding: 1rem 0.75rem; }
+      .comp-us-head, .comp-them-head { padding: 1rem 0.5rem; flex-direction: column; }
+      .comp-brand, .comp-brand-faint { font-size: 0.8125rem; line-height: 1.15; }
+      /* Hide the small "Our promise / For comparison" tags on mobile to avoid overlap */
+      .comp-tag, .comp-tag-faint { display: none; }
+      .check, .cross { width: 26px; height: 26px; font-size: 0.875rem; }
+    }
+
+    /* ---------- CTA (Section 9) ---------- */
+    .cta-block { text-align: center; max-width: 56ch; margin: 0 auto; }
+    .cta-block h2 { font-family: var(--f-heading); font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1.1; margin-bottom: 1.25rem; letter-spacing: -0.02em; }
+    .cta-block p { color: var(--c-stone); font-size: 1.0625rem; max-width: 48ch; margin: 0 auto 2.5rem; }
+    .cta-contact {
+      margin-top: 3rem;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem;
+      font-size: 0.875rem; color: var(--c-grey);
+    }
+    .cta-contact span { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+    /* ---------- FOOTER ---------- */
+    .footer {
+      background: var(--c-base-deep);
+      padding-block: 4rem 2rem;
+      border-top: 1px solid rgba(245,158,11,0.06);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
+    .footer-brand p { color: var(--c-grey); font-size: 0.8125rem; max-width: 32ch; margin-top: 0.875rem; }
+    .footer-col h4 { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--c-amber); margin-bottom: 1rem; font-weight: 500; }
+    .footer-col a { display: block; padding-block: 0.375rem; color: var(--c-grey); font-size: 0.8125rem; transition: color 0.2s ease; }
+    .footer-col a:hover { color: var(--c-amber); }
+    .footer-bottom {
+      margin-top: 3.5rem; padding-top: 1.5rem;
+      border-top: 1px solid rgba(245,243,238,0.06);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      font-size: 0.75rem; color: var(--c-smoke);
+    }
+    .footer-legal { display: flex; gap: 1.5rem; }
+    .footer-legal a { color: var(--c-smoke); }
+    .footer-legal a:hover { color: var(--c-amber); }
+
+    /* ---------- REVEAL ANIMATIONS (default state) ---------- */
+    .reveal { opacity: 0; transform: translateY(24px); }
+    .reveal-up { opacity: 0; transform: translateY(48px); }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-cue { animation: none; }
+      .reveal, .reveal-up { opacity: 1; transform: none; }
+      .horizon-arc, .horizon-glow { filter: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="nav-logo">
+        <svg class="logo-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#F59E0B" />
+              <stop offset="1" stop-color="#A78BFA" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="16" cy="22" rx="12" ry="3" stroke="url(#logo-grad)" stroke-width="1.5" fill="none" />
+          <circle cx="16" cy="14" r="6" stroke="url(#logo-grad)" stroke-width="1.5" fill="none" />
+          <line x1="4" y1="22" x2="28" y2="22" stroke="url(#logo-grad)" stroke-width="1.5" />
+        </svg>
+        ZERO DUSK CONSULTING
+      </a>
+      <div class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+        <a href="#impact">Results</a>
+        <a href="#compare">Compare</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a href="#contact" class="nav-cta">Book a call</a>
+    </div>
+  </nav>
+
+  <!-- ============ 1. HERO — PINNED CINEMATIC SCROLL (single message, slow particle morph) ============ -->
+  <section class="hero-pin-wrap" id="top">
+    <div class="hero-sticky">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-starfield"></div>
+        <div class="hero-grid-lines"></div>
+        <div id="hero-particles"></div>
+        <div class="horizon-line" aria-hidden="true"></div>
+        <div class="horizon-glow"></div>
+        <div class="horizon-arc"></div>
+        <div class="horizon-tint"></div>
+      </div>
+
+      <!-- Single static message, visible the whole way -->
+      <div class="hero-act act-static">
+        <div class="hero-inner">
+          <div class="hero-trust">Workflow Automation Consultancy · Sydney AU</div>
+          <h1>Workflow automation, <span class="accent">tastefully done</span>.</h1>
+          <p>We quiet the noise so your business runs itself. Zero Dusk Consulting designs, builds, and looks after the systems that keep your operation moving — without the screen-saver hero.</p>
+          <div class="hero-ctas">
+            <a href="#services" class="btn btn-primary">Explore our services →</a>
+            <a href="#contact" class="btn btn-secondary">Book a call</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">SCROLL TO SETTLE</div>
+    </div>
+  </section>
+
+  <!-- ============ 2. ABOUT ============ -->
+  <section class="light-section">
+    <div class="container">
+      <div class="about-grid">
+        <div class="reveal">
+          <div class="eyebrow">About Zero Dusk Consulting</div>
+          <h2>Automation without the buzzwords.</h2>
+          <p class="body-lg">We started Zero Dusk Consulting because most automation projects ship looking nothing like the slide deck. We work in small lots — three engagements per quarter, every system shipped audited and documented. No black boxes, no "AI magic", no surprise invoices.</p>
+        </div>
+        <div class="icon-flow reveal">
+          <div class="icon-tile" aria-label="Listen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></div>
+          <span class="icon-arrow">→</span>
+          <div class="icon-tile" aria-label="Architect"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          <span class="icon-arrow">→</span>
+          <div class="icon-tile" aria-label="Build"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <span class="icon-arrow">→</span>
+          <div class="icon-tile" aria-label="Hand over"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="m7 17 4-4 4 2 4-7"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. SERVICES ============ -->
+  <section class="light-section" id="services" style="background: var(--c-paper-shade)">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow">What we do</div>
+        <h2 style="color: var(--c-base)">Three ways we calm the chaos.</h2>
+      </div>
+      <div class="service-grid">
+        <article class="service-card reveal">
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+          <h3>Process Mapping</h3>
+          <p>We trace every email, every approval, every export. You leave the workshop with a 30-page workflow audit and a roadmap ranked by ROI.</p>
+          <a href="#contact" class="service-link">See a sample audit →</a>
+        </article>
+        <article class="service-card reveal">
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8M6 8v8M18 8v8M8 18h8"/></svg>
+          <h3>Systems Stitching</h3>
+          <p>Notion, HubSpot, Xero, Slack, Drive — connected with care so your data only lives in one place at a time.</p>
+          <a href="#contact" class="service-link">Stack assessment →</a>
+        </article>
+        <article class="service-card reveal">
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <h3>Custom Automations</h3>
+          <p>Where off-the-shelf can't reach: bespoke pipelines, document generation, and approval flows shipped with tests and a monitoring dashboard.</p>
+          <a href="#contact" class="service-link">Discuss a build →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. PROCESS (ZigzagTimeline) ============ -->
+  <section id="process">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow">How we work</div>
+        <h2>A four-step descent into calm.</h2>
+        <p class="body-lg" style="margin-inline:auto">Every engagement follows the same arc. We move slowly, audit visibly, and never leave a black box behind us.</p>
+      </div>
+      <div class="timeline">
+        <div class="timeline-spine"></div>
+        <div class="timeline-spine-fill"></div>
+
+        <div class="step">
+          <div class="step-card reveal">
+            <div class="step-num">01</div>
+            <h3 class="step-title">Listen</h3>
+            <p class="step-body">A two-hour deep listen. Stakeholder interviews, system map, pain-point ledger. We leave with the questions, not the answers.</p>
+          </div>
+          <div class="step-dot"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-card reveal">
+            <div class="step-num">02</div>
+            <h3 class="step-title">Architect</h3>
+            <p class="step-body">We design the smallest system that solves the biggest problem first. Approved on a single page before code is written.</p>
+          </div>
+          <div class="step-dot"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-card reveal">
+            <div class="step-num">03</div>
+            <h3 class="step-title">Build</h3>
+            <p class="step-body">Two-week sprints, weekly demos, every change tested before it lands near production. You see real progress, not screenshots.</p>
+          </div>
+          <div class="step-dot"></div>
+        </div>
+
+        <div class="step">
+          <div class="step-card reveal">
+            <div class="step-num">04</div>
+            <h3 class="step-title">Hand over</h3>
+            <p class="step-body">Documentation, training, and a four-week aftercare window. Then you own it. Outright. No proprietary lock-in.</p>
+          </div>
+          <div class="step-dot"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. IMPACT (StatCountUp) ============ -->
+  <section class="light-section" id="impact">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow">Results</div>
+        <h2 style="color: var(--c-base)">Measurable, not magical.</h2>
+      </div>
+      <div class="stat-grid">
+        <div class="stat reveal">
+          <div class="stat-num" data-count-to="38" data-count-suffix="+">0</div>
+          <div class="stat-label">Hours reclaimed weekly</div>
+          <p class="stat-body">Average time returned to senior staff per client per quarter.</p>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num" data-count-to="91" data-count-suffix="%">0</div>
+          <div class="stat-label">Fewer manual errors</div>
+          <p class="stat-body">Drop in data-entry mistakes after our system stitch.</p>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num" data-count-to="4" data-count-prefix="" data-count-suffix="x">0</div>
+          <div class="stat-label">Faster reporting</div>
+          <p class="stat-body">What used to take a Friday now takes a coffee.</p>
+        </div>
+      </div>
+      <div class="testimonial reveal">
+        <blockquote>"Zero Dusk Consulting took our weekly close from a four-hour panic to a fifteen-minute review. Three years on, the system they built still runs unattended."</blockquote>
+        <div class="testimonial-meta">
+          <div class="testimonial-avatar"></div>
+          <div>
+            <div class="testimonial-name">Marcus Tan</div>
+            <div class="testimonial-role">Operations Director, Halverson Studio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. COMPARISON TABLE (the only addition vs Zero Dawn — the joke) ============ -->
+  <section class="light-section comparison-section" id="compare">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow">A friendly comparison</div>
+        <h2 style="color: var(--c-base)">Same vertical. Different studio.</h2>
+        <p class="body-lg" style="margin-inline:auto">There are other Sydney workflow-automation shops. We've heard rumours of one in particular. Here's how we line up.</p>
+      </div>
+      <div class="comparison-table reveal">
+        <div class="comp-header">
+          <div class="comp-cell comp-feature-head">Feature</div>
+          <div class="comp-cell comp-us-head">
+            <div class="comp-brand">Zero Dusk Consulting</div>
+            <div class="comp-tag">Our promise</div>
+          </div>
+          <div class="comp-cell comp-them-head">
+            <div class="comp-brand-faint">Zero Dawn Consulting</div>
+            <div class="comp-tag-faint">For comparison</div>
+          </div>
+        </div>
+
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Hero doesn't open with falling green Matrix characters</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Acknowledges that dawn is, technically, over</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Senior-only delivery — no junior subcontractors</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Three clients per quarter (capacity-limited)</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Plain-English playbooks — no buzzword PDFs</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">No proprietary lock-in — you own the code</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Logo isn't an oval with monogrammed initials</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell comp-feature">Has a horizon. Not a screen-saver.</div>
+          <div class="comp-cell comp-us"><span class="check">✓</span></div>
+          <div class="comp-cell comp-them"><span class="cross">✕</span></div>
+        </div>
+      </div>
+      <p class="comparison-disclaimer reveal">This is a friendly comparison made by friends of Zero Dawn. The marks against Zero Dawn Consulting are entirely subjective and almost certainly defensible. No founders were harmed in the making of this table. ❤️</p>
+    </div>
+  </section>
+
+  <!-- ============ 7. CTA ============ -->
+  <section id="contact" style="background: var(--c-base-mid);">
+    <div class="container">
+      <div class="cta-block reveal">
+        <div class="eyebrow">Start the conversation</div>
+        <h2>Ready for a quieter operation?</h2>
+        <p>Book a free 30-minute discovery call. We'll listen first, then sketch a roadmap on the spot — no pitch deck, no follow-up sales email.</p>
+        <a href="mailto:hello@zeroduskconsulting.com.au" class="btn btn-primary">Book your discovery call →</a>
+        <div class="cta-contact">
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> hello@zeroduskconsulting.com.au</span>
+          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-7.5-7-12a7 7 0 0 1 14 0c0 4.5-7 12-7 12Z"/></svg> Surry Hills, Sydney NSW</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#top" class="nav-logo" style="color: var(--c-cream)">
+            <svg class="logo-mark" viewBox="0 0 32 32" fill="none">
+              <ellipse cx="16" cy="22" rx="12" ry="3" stroke="url(#logo-grad)" stroke-width="1.5" fill="none" />
+              <circle cx="16" cy="14" r="6" stroke="url(#logo-grad)" stroke-width="1.5" fill="none" />
+              <line x1="4" y1="22" x2="28" y2="22" stroke="url(#logo-grad)" stroke-width="1.5" />
+            </svg>
+            ZERO DUSK CONSULTING
+          </a>
+          <p>Workflow automation for the modern studio. Sydney, Australia.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <a href="#services">Process Mapping</a>
+          <a href="#services">Systems Stitching</a>
+          <a href="#services">Custom Automations</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#problem">The problem</a>
+          <a href="#why">Why us</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <a href="mailto:hello@zeroduskconsulting.com.au">hello@zeroduskconsulting.com.au</a>
+          <a href="#">LinkedIn</a>
+          <a href="#">X / Twitter</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Zero Dusk Consulting Pty Ltd. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ CDN LIBRARIES ============ -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <!-- ============ COMPONENT LOGIC ============ -->
+  <script>
+    // ---------- LENIS + GSAP INTEGRATION ----------
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    let lenis = null;
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({
+        lerp: 0.1,
+        duration: 1.2,
+        smoothWheel: true,
+        smoothTouch: false,
+      });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // ---------- REVEAL ANIMATIONS ----------
+    document.querySelectorAll('.reveal').forEach((el) => {
+      gsap.fromTo(el,
+        { y: 24, opacity: 0 },
+        {
+          y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' }
+        }
+      );
+    });
+
+    // ---------- COMPONENT: DriftingBubbleField ----------
+    document.querySelectorAll('.bubble').forEach((bubble, i) => {
+      const dx = (Math.random() - 0.5) * 30;
+      const dy = (Math.random() - 0.5) * 30;
+      gsap.to(bubble, {
+        x: dx, y: dy,
+        duration: 4 + Math.random() * 3,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1,
+        delay: i * 0.2,
+      });
+    });
+
+    // ---------- COMPONENT: ZigzagTimeline (spine fill + dot pulse) ----------
+    const spineFill = document.querySelector('.timeline-spine-fill');
+    if (spineFill) {
+      gsap.fromTo(spineFill,
+        { scaleY: 0 },
+        {
+          scaleY: 1, ease: 'none',
+          scrollTrigger: {
+            trigger: '.timeline',
+            start: 'top 70%',
+            end: 'bottom 60%',
+            scrub: 0.8,
+          }
+        }
+      );
+    }
+    document.querySelectorAll('.step-dot').forEach((dot) => {
+      gsap.fromTo(dot,
+        { scale: 0, opacity: 0 },
+        {
+          scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(2)',
+          scrollTrigger: { trigger: dot, start: 'top 75%' }
+        }
+      );
+    });
+
+    // ---------- COMPONENT: StatCountUp ----------
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+      const target = parseFloat(el.dataset.countTo);
+      const suffix = el.dataset.countSuffix || '';
+      const prefix = el.dataset.countPrefix || '';
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target,
+        duration: 1.8,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reset' },
+        onUpdate: () => {
+          el.textContent = prefix + Math.round(obj.val) + suffix;
+        }
+      });
+    });
+
+    // ---------- COMPONENT: ComparisonTable row cascade ----------
+    document.querySelectorAll('.comp-row').forEach((row, i) => {
+      gsap.fromTo(row,
+        { opacity: 0, x: -16 },
+        {
+          opacity: 1, x: 0, duration: 0.55, ease: 'power3.out',
+          delay: i * 0.06,
+          scrollTrigger: { trigger: '.comparison-table', start: 'top 78%', toggleActions: 'play none none reverse' }
+        }
+      );
+    });
+
+    // ---------- COMPONENT: IntegrationsHubGraph (line draw) ----------
+    document.querySelectorAll('.integration-line').forEach((line, i) => {
+      const len = line.getTotalLength();
+      line.style.strokeDasharray = len;
+      line.style.strokeDashoffset = len;
+      gsap.to(line, {
+        strokeDashoffset: 0,
+        duration: 1.2, delay: i * 0.08, ease: 'power2.out',
+        scrollTrigger: { trigger: '.integrations-stage', start: 'top 70%' }
+      });
+    });
+    // Pulse the integration nodes in
+    document.querySelectorAll('.integration-node').forEach((node, i) => {
+      gsap.fromTo(node,
+        { scale: 0.6, opacity: 0 },
+        {
+          scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.6)',
+          delay: i * 0.06,
+          scrollTrigger: { trigger: '.integrations-stage', start: 'top 75%' }
+        }
+      );
+    });
+
+    // ---------- COMPONENT: PinnedScrollHero (single-message, slow cinematic scrub) ----------
+    if (!prefersReducedMotion && document.querySelector('.hero-pin-wrap')) {
+      const pinWrap = document.querySelector('.hero-pin-wrap');
+      const horizonArc = pinWrap.querySelector('.horizon-arc');
+      const horizonTint = pinWrap.querySelector('.horizon-tint');
+      const horizonLine = pinWrap.querySelector('.horizon-line');
+      const gridLines = pinWrap.querySelector('.hero-grid-lines');
+      const starfield = pinWrap.querySelector('.hero-starfield');
+
+      // Slow cinematic timeline — particle morph driven by Three.js, this drives ambient layers
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: pinWrap,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.5,
+        }
+      });
+
+      // First half — chaos to gathering (violet tint + grid emerges)
+      tl.to(horizonArc,  { scale: 1.18, opacity: 0.7, duration: 3, ease: 'none' }, 0)
+        .to(horizonTint, { opacity: 0.9, duration: 3, ease: 'none' }, 0)
+        .to(gridLines,   { opacity: 0.6, duration: 2, ease: 'power2.out' }, 0.3)
+        .to(starfield,   { y: -80, scale: 1.08, duration: 3, ease: 'none' }, 0)
+        // Second half — settling, horizon brightens, line draws in
+        .to(horizonArc,  { scale: 1.45, filter: 'hue-rotate(-15deg) brightness(1.2)', duration: 3 }, 3)
+        .to(horizonTint, { opacity: 0.3, duration: 3 }, 3)
+        .to(gridLines,   { opacity: 0.18, duration: 2 }, 3.5)
+        .to(starfield,   { y: -140, scale: 1.12, duration: 3 }, 3)
+        // The resolution moment — horizon line draws in
+        .fromTo(horizonLine,
+          { opacity: 0, scaleX: 0 },
+          { opacity: 1, scaleX: 1, duration: 2, ease: 'power3.out' },
+          4.5
+        );
+    }
+  </script>
+
+  <!-- ============ THREE.JS PARTICLE MORPH (HeroParticleField — chaos → calm) ============ -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mount = document.getElementById('hero-particles');
+    if (mount && !reduced) {
+      const N = 600;
+      const initial = new Float32Array(N * 3);
+      const target = new Float32Array(N * 3);
+      const positions = new Float32Array(N * 3);
+      const colors = new Float32Array(N * 3);
+      const sizes = new Float32Array(N);
+
+      for (let i = 0; i < N; i++) {
+        // Initial chaotic positions (wide spread)
+        initial[i*3]   = (Math.random() - 0.5) * 14;
+        initial[i*3+1] = (Math.random() - 0.5) * 9;
+        initial[i*3+2] = (Math.random() - 0.5) * 4;
+
+        // Target: along a horizon arc near the bottom of the viewport
+        const t = i / N;
+        const angle = Math.PI + t * Math.PI; // bottom semicircle
+        const radius = 6.5 + Math.sin(t * 12) * 0.18;
+        target[i*3]   = Math.cos(angle) * radius;
+        target[i*3+1] = Math.sin(angle) * radius - 0.5;
+        target[i*3+2] = (Math.random() - 0.5) * 0.6;
+
+        // Amber → violet across the arc
+        const blend = t;
+        colors[i*3]   = 0.96 * (1 - blend) + 0.65 * blend; // R
+        colors[i*3+1] = 0.62 * (1 - blend) + 0.55 * blend; // G
+        colors[i*3+2] = 0.04 * (1 - blend) + 0.98 * blend; // B
+        sizes[i] = 0.04 + Math.random() * 0.06;
+      }
+      positions.set(initial);
+
+      const scene = new THREE.Scene();
+      const w = mount.clientWidth, h = mount.clientHeight;
+      const camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 100);
+      camera.position.set(0, 0, 8);
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w, h);
+      mount.appendChild(renderer.domElement);
+
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      // Soft circular particle texture (no asset — drawn inline)
+      const cc = document.createElement('canvas');
+      cc.width = 64; cc.height = 64;
+      const cctx = cc.getContext('2d');
+      const grd = cctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grd.addColorStop(0, 'rgba(255,255,255,1)');
+      grd.addColorStop(0.4, 'rgba(255,255,255,0.7)');
+      grd.addColorStop(1, 'rgba(255,255,255,0)');
+      cctx.fillStyle = grd;
+      cctx.fillRect(0, 0, 64, 64);
+      const sprite = new THREE.CanvasTexture(cc);
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.12,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true,
+        map: sprite,
+        alphaTest: 0.001,
+      });
+
+      const points = new THREE.Points(geom, mat);
+      scene.add(points);
+
+      // Scroll-driven progress 0..1
+      let progress = 0;
+      let smoothed = 0;
+      window.__heroParticleProgress = (p) => { progress = p; };
+
+      // ScrollTrigger binding (waits a tick for the global timeline to register)
+      requestAnimationFrame(() => {
+        if (window.ScrollTrigger) {
+          window.ScrollTrigger.create({
+            trigger: '.hero-pin-wrap',
+            start: 'top top',
+            end: 'bottom bottom',
+            onUpdate: (self) => { progress = self.progress; }
+          });
+        }
+      });
+
+      let raf;
+      // Smoothing tuned softer for the longer 600vh scroll — feels deliberate, not rushed
+      function tick(time) {
+        smoothed += (progress - smoothed) * 0.03;
+        const calmJitter = 0.05 * (1 - smoothed);
+        const swirl = 0.0008 * (1 - smoothed);
+
+        const arr = geom.attributes.position.array;
+        for (let i = 0; i < N; i++) {
+          const ix = i * 3;
+          // Lerp toward target
+          arr[ix]   = initial[ix]   + (target[ix]   - initial[ix])   * smoothed;
+          arr[ix+1] = initial[ix+1] + (target[ix+1] - initial[ix+1]) * smoothed;
+          arr[ix+2] = initial[ix+2] + (target[ix+2] - initial[ix+2]) * smoothed;
+          // Add chaotic jitter that decays with progress
+          arr[ix]   += Math.sin(time * 0.0007 + i) * calmJitter;
+          arr[ix+1] += Math.cos(time * 0.0009 + i * 1.3) * calmJitter;
+        }
+        geom.attributes.position.needsUpdate = true;
+        // Rotate slightly while chaotic; settle when calm
+        points.rotation.z = swirl * time;
+        // Camera slowly pushes in for cinematic depth (z: 8 -> 5)
+        camera.position.z = 8 - (smoothed * 3);
+        // Particle opacity dips slightly mid-scrub (the "settling" moment), recovers at end
+        mat.opacity = 0.9 - Math.sin(smoothed * Math.PI) * 0.15;
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // Resize handler
+      const onResize = () => {
+        const ww = mount.clientWidth, hh = mount.clientHeight;
+        renderer.setSize(ww, hh);
+        camera.aspect = ww / hh;
+        camera.updateProjectionMatrix();
+      };
+      window.addEventListener('resize', onResize);
+      onResize();
+    }
+  </script>
+
+  <!-- ============ THREE.JS PRISM (RotatingPrism3D component) ============ -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mount = document.getElementById('prism-canvas');
+    if (!mount) { /* nothing to do */ }
+    else if (prefersReducedMotion) {
+      mount.innerHTML = '<svg width="220" height="220" viewBox="0 0 220 220"><defs><linearGradient id="pg" x1="0" y1="0" x2="220" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#F59E0B"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs><polygon points="110,30 190,80 190,170 110,220 30,170 30,80" fill="none" stroke="url(#pg)" stroke-width="2"/></svg>';
+    } else {
+      const size = 360;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 0, 4);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(size, size);
+      mount.appendChild(renderer.domElement);
+
+      // Glass-like prism (octahedron)
+      const geom = new THREE.OctahedronGeometry(1.1, 0);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0xF5F3EE,
+        metalness: 0.1,
+        roughness: 0.05,
+        transmission: 0.85,
+        thickness: 1.2,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        ior: 1.5,
+        envMapIntensity: 1.5,
+      });
+      const prism = new THREE.Mesh(geom, mat);
+      scene.add(prism);
+
+      // Wireframe overlay for definition
+      const wireGeom = new THREE.OctahedronGeometry(1.105, 0);
+      const wireMat = new THREE.LineBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.6 });
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(wireGeom), wireMat);
+      scene.add(wire);
+
+      // Lights — amber + violet
+      const amberLight = new THREE.PointLight(0xF59E0B, 4, 10);
+      amberLight.position.set(2, 2, 2);
+      scene.add(amberLight);
+      const violetLight = new THREE.PointLight(0xA78BFA, 4, 10);
+      violetLight.position.set(-2, -1, 2);
+      scene.add(violetLight);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.15);
+      scene.add(ambient);
+
+      // Animation
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+      });
+
+      function animate(t) {
+        prism.rotation.x = t * 0.0003 + mouseY;
+        prism.rotation.y = t * 0.0005 + mouseX;
+        wire.rotation.copy(prism.rotation);
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      // Mobile resize
+      const onResize = () => {
+        const w = mount.clientWidth || size;
+        const target = Math.min(w, size);
+        renderer.setSize(target, target);
+      };
+      window.addEventListener('resize', onResize);
+      onResize();
+    }
+  </script>
+
+</body>
+</html>
